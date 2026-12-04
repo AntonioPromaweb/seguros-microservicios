@@ -1,0 +1,3 @@
+# Configuracion comun de cliente-service (todos los perfiles)
+server:
+  port: 8081

@@ -1,0 +1,3 @@
+# Configuracion comun de poliza-service (todos los perfiles)
+server:
+  port: 8082

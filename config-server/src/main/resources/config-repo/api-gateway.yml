@@ -1,0 +1,23 @@
+# Rutas del API Gateway: entrada unica en el puerto 8080.
+# lb://nombre-servicio => el Gateway consulta a Eureka y balancea la carga.
+server:
+  port: 8080
+
+spring:
+  cloud:
+    gateway:
+      server:
+        webmvc:
+          routes:
+            - id: cliente-service
+              uri: lb://cliente-service
+              predicates:
+                - Path=/api/clientes/**
+            - id: poliza-service
+              uri: lb://poliza-service
+              predicates:
+                - Path=/api/polizas/**
+            - id: siniestro-service
+              uri: lb://siniestro-service
+              predicates:
+                - Path=/api/siniestros/**

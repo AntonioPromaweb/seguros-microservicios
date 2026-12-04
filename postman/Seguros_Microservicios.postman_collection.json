@@ -1,0 +1,451 @@
+{
+  "info": {
+    "name": "Laboratorio 24 - Gestion de Seguros (via API Gateway)",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    {
+      "key": "base",
+      "value": "http://localhost:8080"
+    }
+  ],
+  "item": [
+    {
+      "name": "1. Cliente",
+      "item": [
+        {
+          "name": "POST cliente valido (201)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base}}/api/clientes"
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"nombres\": \"Luis Antonio\",\n  \"apellidos\": \"Vasquez Flores\",\n  \"dni\": \"12345678\",\n  \"correo\": \"luis.vasquez@correo.com\",\n  \"telefono\": \"987654321\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "GET listar clientes (200)",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base}}/api/clientes"
+            }
+          }
+        },
+        {
+          "name": "GET cliente por ID (200)",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base}}/api/clientes/1"
+            }
+          }
+        },
+        {
+          "name": "PUT actualizar cliente (200)",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base}}/api/clientes/1"
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"nombres\": \"Luis Antonio\",\n  \"apellidos\": \"Vasquez Flores\",\n  \"dni\": \"12345678\",\n  \"correo\": \"luis.nuevo@correo.com\",\n  \"telefono\": \"987654321\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "ERROR POST datos invalidos (400)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base}}/api/clientes"
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"nombres\": \"\",\n  \"apellidos\": \"Perez\",\n  \"dni\": \"123\",\n  \"correo\": \"correo-malo\",\n  \"telefono\": \"987654321\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "ERROR POST DNI duplicado (409)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base}}/api/clientes"
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"nombres\": \"Otro\",\n  \"apellidos\": \"Cliente\",\n  \"dni\": \"12345678\",\n  \"correo\": \"otro@correo.com\",\n  \"telefono\": \"987654321\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "ERROR GET cliente inexistente (404)",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base}}/api/clientes/999"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "2. Poliza",
+      "item": [
+        {
+          "name": "POST poliza valida (201)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base}}/api/polizas"
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"numero\": \"POL-001\",\n  \"tipoSeguro\": \"Vehicular\",\n  \"fechaInicio\": \"2026-11-27\",\n  \"fechaVencimiento\": \"2027-11-27\",\n  \"montoAsegurado\": 25000.0,\n  \"idCliente\": 1,\n  \"estado\": \"VIGENTE\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "GET listar polizas (200)",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base}}/api/polizas"
+            }
+          }
+        },
+        {
+          "name": "GET polizas de un cliente (200)",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base}}/api/polizas?idCliente=1"
+            }
+          }
+        },
+        {
+          "name": "GET poliza por ID (200)",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base}}/api/polizas/1"
+            }
+          }
+        },
+        {
+          "name": "GET detalle poliza + cliente (200)",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base}}/api/polizas/1/detalle"
+            }
+          }
+        },
+        {
+          "name": "ERROR POST cliente inexistente (404)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base}}/api/polizas"
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"numero\": \"POL-002\",\n  \"tipoSeguro\": \"Vida\",\n  \"fechaInicio\": \"2026-11-27\",\n  \"fechaVencimiento\": \"2027-11-27\",\n  \"montoAsegurado\": 10000,\n  \"idCliente\": 999\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "ERROR POST datos invalidos (400)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base}}/api/polizas"
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"numero\": \"\",\n  \"tipoSeguro\": \"Vida\",\n  \"fechaInicio\": \"2026-11-27\",\n  \"fechaVencimiento\": \"2027-11-27\",\n  \"montoAsegurado\": -50,\n  \"idCliente\": 1\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "ERROR POST fechas incorrectas (409)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base}}/api/polizas"
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"numero\": \"POL-003\",\n  \"tipoSeguro\": \"Vida\",\n  \"fechaInicio\": \"2027-11-27\",\n  \"fechaVencimiento\": \"2026-11-27\",\n  \"montoAsegurado\": 5000,\n  \"idCliente\": 1\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "ERROR GET poliza inexistente (404)",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base}}/api/polizas/999"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "3. Siniestro",
+      "item": [
+        {
+          "name": "POST siniestro valido (201)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base}}/api/siniestros"
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"numeroReporte\": \"SIN-001\",\n  \"descripcion\": \"Choque en la Av. Javier Prado\",\n  \"fecha\": \"2026-11-27\",\n  \"idPoliza\": 1,\n  \"montoEstimado\": 3500.0\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "GET listar siniestros (200)",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base}}/api/siniestros"
+            }
+          }
+        },
+        {
+          "name": "GET siniestros por poliza (200)",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base}}/api/siniestros?idPoliza=1"
+            }
+          }
+        },
+        {
+          "name": "GET detalle siniestro + poliza + cliente (200)",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base}}/api/siniestros/1/detalle"
+            }
+          }
+        },
+        {
+          "name": "PATCH cambiar estado a EN_EVALUACION (200)",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base}}/api/siniestros/1/estado"
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"estado\": \"EN_EVALUACION\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "ERROR POST poliza inexistente (404)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base}}/api/siniestros"
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"numeroReporte\": \"SIN-002\",\n  \"descripcion\": \"Robo\",\n  \"fecha\": \"2026-11-27\",\n  \"idPoliza\": 999,\n  \"montoEstimado\": 1000\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "ERROR POST datos invalidos (400)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base}}/api/siniestros"
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"numeroReporte\": \"\",\n  \"descripcion\": \"\",\n  \"fecha\": \"2026-11-27\",\n  \"idPoliza\": 1,\n  \"montoEstimado\": 0\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "ERROR PATCH estado invalido (400)",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base}}/api/siniestros/1/estado"
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"estado\": \"INVENTADO\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        }
+      ]
+    }
+  ]
+}

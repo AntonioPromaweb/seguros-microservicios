@@ -1,0 +1,15 @@
+server:
+  port: 8888
+
+spring:
+  application:
+    name: config-server
+  profiles:
+    # include (no active): la variable SPRING_PROFILES_ACTIVE de dev/test/prod no lo pisa
+    include: native
+  cloud:
+    config:
+      server:
+        native:
+          # Los YAML de todos los servicios viven en esta carpeta
+          search-locations: classpath:/config-repo/
