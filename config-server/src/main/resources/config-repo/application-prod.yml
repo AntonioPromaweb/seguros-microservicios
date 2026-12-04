@@ -1,0 +1,6 @@
+# Perfil PROD (compartido): en la nube (Railway) cada servicio se registra en Eureka
+# con su nombre DNS de la red privada, no con su IP.
+eureka:
+  instance:
+    prefer-ip-address: false
+    hostname: ${RAILWAY_PRIVATE_DOMAIN:localhost}
