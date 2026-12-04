@@ -94,3 +94,13 @@ Importar `postman/Seguros_Microservicios.postman_collection.json` (variable `bas
 
 ## Estructura de paquetes (servicios de negocio)
 `model`, `dto`, `repository`, `services`, `controller`, `exception` y `config` (RestClient con balanceo de carga por Eureka).
+
+## Diagrama de arquitectura
+
+![Arquitectura de microservicios](docs/diagrama_microservicios.png)
+
+## Documentación adicional
+
+- [Conclusiones](docs/CONCLUSIONES.md)
+- [Guía de sustentación](docs/SUSTENTACION.md)
+- [Cumplimiento de requisitos](docs/CUMPLIMIENTO.md)
