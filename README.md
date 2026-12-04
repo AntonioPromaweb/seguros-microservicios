@@ -104,3 +104,28 @@ Importar `postman/Seguros_Microservicios.postman_collection.json` (variable `bas
 - [Conclusiones](docs/CONCLUSIONES.md)
 - [Guía de sustentación](docs/SUSTENTACION.md)
 - [Cumplimiento de requisitos](docs/CUMPLIMIENTO.md)
+
+---
+
+## Evaluación 4: OpenFeign y Resilience4j
+
+Comunicación entre microservicios con **Spring Cloud OpenFeign** (nombre del servicio resuelto por Eureka) protegida con **Resilience4j** (Circuit Breaker + Time Limiter + Fallback).
+
+| Llamada | Cliente Feign | Circuit Breaker | Fallback |
+|---|---|---|---|
+| poliza-service → cliente-service | `ClienteClient` | `clienteService` | Detalle: respuesta parcial `fallback=true` (200). Crear/actualizar: 503 |
+| siniestro-service → poliza-service | `PolizaClient` | `polizaService` | Respuesta parcial `fallback=true` (200) |
+
+Configuración del circuito (`ResilienceConfig`): ventana de 6 llamadas, mínimo 3, abre con 50 % de fallos, 15 s en estado abierto, 2 llamadas en half-open, timeout de 3 s. Un 404 es respuesta de negocio y no cuenta como fallo.
+
+### Pruebas (Postman, carpeta "4. OpenFeign y Resilience4j")
+1. 4.1 / 4.2: Feign normal (póliza + cliente; siniestro + póliza + cliente).
+2. Detener `cliente-service` → 4.3 (fallback 200), 4.5 (503 al crear póliza).
+3. Detener `poliza-service` → 4.4 (fallback en siniestro).
+4. Reiniciar el servicio, esperar ~30 s → 4.6 (circuito cerrado, respuesta normal).
+
+### Instalación y ejecución
+1. Requisitos: JDK 17+, Maven 3.9+, MySQL/MariaDB (puerto 3307 en XAMPP).
+2. Ejecutar `scripts/01_crear_bases.sql` (crea `bd_cliente`, `bd_poliza`, `bd_siniestro`).
+3. `.\iniciar-todo.ps1` (Eureka 8761, Config 8888, cliente 8081, póliza 8082, siniestro 8083, Gateway 8080).
+4. Importar `postman/Seguros_Microservicios.postman_collection.json` (variable `base` = `http://localhost:8080`).

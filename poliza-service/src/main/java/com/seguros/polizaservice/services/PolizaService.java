@@ -7,23 +7,30 @@ import com.seguros.polizaservice.exception.ReglaNegocioException;
 import com.seguros.polizaservice.model.EstadoPoliza;
 import com.seguros.polizaservice.model.Poliza;
 import com.seguros.polizaservice.repository.PolizaRepository;
-import org.springframework.core.ParameterizedTypeReference;
+import com.seguros.polizaservice.exception.ServicioNoDisponibleException;
+import feign.FeignException;
+import org.springframework.cloud.client.circuitbreaker.CircuitBreakerFactory;
+import com.seguros.polizaservice.client.ClienteClient;
 import org.springframework.stereotype.Service;
-import org.springframework.web.client.HttpClientErrorException;
-import org.springframework.web.client.RestClient;
 
+import java.util.LinkedHashMap;
 import java.util.List;
+import java.util.Optional;
+import java.util.function.Function;
 import java.util.Map;
 
 @Service
 public class PolizaService {
 
     private final PolizaRepository repository;
-    private final RestClient clienteClient;
+    private final ClienteClient clienteClient;
+    private final CircuitBreakerFactory<?, ?> circuitBreakerFactory;
 
-    public PolizaService(PolizaRepository repository, RestClient clienteRestClient) {
+    public PolizaService(PolizaRepository repository, ClienteClient clienteClient,
+                         CircuitBreakerFactory<?, ?> circuitBreakerFactory) {
         this.repository = repository;
-        this.clienteClient = clienteRestClient;
+        this.clienteClient = clienteClient;
+        this.circuitBreakerFactory = circuitBreakerFactory;
     }
 
     public List<Poliza> listar() {
@@ -42,7 +49,7 @@ public class PolizaService {
 
     public PolizaDetalleResponse detalle(Long id) {
         Poliza p = buscarPorId(id);
-        return new PolizaDetalleResponse(p, obtenerCliente(p.getIdCliente()));
+        return new PolizaDetalleResponse(p, consultarCliente(p.getIdCliente(), this::clienteFallback));
     }
 
     public Poliza crear(PolizaRequest req) {
@@ -71,16 +78,41 @@ public class PolizaService {
         repository.delete(buscarPorId(id));
     }
 
-    /** Comunicacion HTTP con el microservicio Cliente (por nombre, resuelto con Eureka). */
+    /**
+     * Valida/obtiene un cliente (usado al crear, actualizar y listar por cliente).
+     * Si cliente-service no responde, el fallback lanza 503 para no crear datos sin validar.
+     */
     public Map<String, Object> obtenerCliente(Long idCliente) {
-        try {
-            return clienteClient.get()
-                    .uri("/api/clientes/{id}", idCliente)
-                    .retrieve()
-                    .body(new ParameterizedTypeReference<Map<String, Object>>() {});
-        } catch (HttpClientErrorException.NotFound e) {
-            throw new RecursoNoEncontradoException("Cliente no encontrado con id " + idCliente);
-        }
+        return consultarCliente(idCliente, ex -> {
+            throw new ServicioNoDisponibleException(
+                    "Servicio de clientes no disponible (Circuit Breaker). Intente nuevamente en unos segundos");
+        });
+    }
+
+    /**
+     * Llamada OpenFeign a cliente-service protegida con Resilience4j Circuit Breaker.
+     * Un 404 es una respuesta de negocio valida: no cuenta como fallo del circuito.
+     */
+    private Map<String, Object> consultarCliente(Long idCliente, Function<Throwable, Map<String, Object>> fallback) {
+        Optional<Map<String, Object>> resultado = circuitBreakerFactory.create("clienteService").run(
+                () -> {
+                    try {
+                        return Optional.of(clienteClient.obtenerPorId(idCliente));
+                    } catch (FeignException.NotFound e) {
+                        return Optional.<Map<String, Object>>empty();
+                    }
+                },
+                ex -> Optional.of(fallback.apply(ex)));
+        return resultado.orElseThrow(
+                () -> new RecursoNoEncontradoException("Cliente no encontrado con id " + idCliente));
+    }
+
+    /** Respuesta degradada cuando cliente-service no esta disponible (Fallback). */
+    private Map<String, Object> clienteFallback(Throwable ex) {
+        Map<String, Object> m = new LinkedHashMap<>();
+        m.put("fallback", true);
+        m.put("mensaje", "Servicio de clientes no disponible. Se muestran datos parciales");
+        return m;
     }
 
     private void validarFechas(PolizaRequest req) {

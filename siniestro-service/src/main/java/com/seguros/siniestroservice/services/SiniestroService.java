@@ -7,23 +7,28 @@ import com.seguros.siniestroservice.exception.ReglaNegocioException;
 import com.seguros.siniestroservice.model.EstadoSiniestro;
 import com.seguros.siniestroservice.model.Siniestro;
 import com.seguros.siniestroservice.repository.SiniestroRepository;
-import org.springframework.core.ParameterizedTypeReference;
+import feign.FeignException;
+import org.springframework.cloud.client.circuitbreaker.CircuitBreakerFactory;
+import com.seguros.siniestroservice.client.PolizaClient;
 import org.springframework.stereotype.Service;
-import org.springframework.web.client.HttpClientErrorException;
-import org.springframework.web.client.RestClient;
 
+import java.util.LinkedHashMap;
 import java.util.List;
+import java.util.Optional;
 import java.util.Map;
 
 @Service
 public class SiniestroService {
 
     private final SiniestroRepository repository;
-    private final RestClient polizaClient;
+    private final PolizaClient polizaClient;
+    private final CircuitBreakerFactory<?, ?> circuitBreakerFactory;
 
-    public SiniestroService(SiniestroRepository repository, RestClient polizaRestClient) {
+    public SiniestroService(SiniestroRepository repository, PolizaClient polizaClient,
+                           CircuitBreakerFactory<?, ?> circuitBreakerFactory) {
         this.repository = repository;
-        this.polizaClient = polizaRestClient;
+        this.polizaClient = polizaClient;
+        this.circuitBreakerFactory = circuitBreakerFactory;
     }
 
     public List<Siniestro> listar() {
@@ -75,16 +80,31 @@ public class SiniestroService {
         repository.delete(buscarPorId(id));
     }
 
-    /** Comunicacion HTTP con el microservicio Poliza (que a su vez consulta a Cliente). */
+    /**
+     * Llamada OpenFeign a poliza-service protegida con Resilience4j Circuit Breaker.
+     * Un 404 es una respuesta de negocio valida: no cuenta como fallo del circuito.
+     */
     public Map<String, Object> obtenerDetallePoliza(Long idPoliza) {
-        try {
-            return polizaClient.get()
-                    .uri("/api/polizas/{id}/detalle", idPoliza)
-                    .retrieve()
-                    .body(new ParameterizedTypeReference<Map<String, Object>>() {});
-        } catch (HttpClientErrorException.NotFound e) {
-            throw new RecursoNoEncontradoException("Poliza no encontrada con id " + idPoliza);
-        }
+        Optional<Map<String, Object>> resultado = circuitBreakerFactory.create("polizaService").run(
+                () -> {
+                    try {
+                        return Optional.of(polizaClient.obtenerDetalle(idPoliza));
+                    } catch (FeignException.NotFound e) {
+                        return Optional.<Map<String, Object>>empty();
+                    }
+                },
+                ex -> Optional.of(polizaFallback(idPoliza)));
+        return resultado.orElseThrow(
+                () -> new RecursoNoEncontradoException("Poliza no encontrada con id " + idPoliza));
+    }
+
+    /** Respuesta degradada cuando poliza-service no esta disponible (Fallback). */
+    private Map<String, Object> polizaFallback(Long idPoliza) {
+        Map<String, Object> m = new LinkedHashMap<>();
+        m.put("fallback", true);
+        m.put("idPoliza", idPoliza);
+        m.put("mensaje", "Servicio de polizas no disponible. Se muestran datos parciales");
+        return m;
     }
 
     private void copiar(SiniestroRequest req, Siniestro s) {

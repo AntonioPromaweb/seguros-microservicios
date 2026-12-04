@@ -639,6 +639,143 @@
           }
         }
       ]
+    },
+    {
+      "name": "4. OpenFeign y Resilience4j",
+      "item": [
+        {
+          "name": "4.1 Feign: poliza + cliente (200)",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "description": "poliza-service llama a cliente-service con OpenFeign (nombre resuelto por Eureka).",
+            "url": {
+              "raw": "{{base}}/api/polizas/1/detalle",
+              "host": [
+                "{{base}}"
+              ],
+              "path": [
+                "api",
+                "polizas",
+                "1",
+                "detalle"
+              ]
+            }
+          }
+        },
+        {
+          "name": "4.2 Feign: siniestro + poliza + cliente (200)",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "description": "Cadena Siniestro -> Poliza -> Cliente, ambas llamadas con OpenFeign.",
+            "url": {
+              "raw": "{{base}}/api/siniestros/1/detalle",
+              "host": [
+                "{{base}}"
+              ],
+              "path": [
+                "api",
+                "siniestros",
+                "1",
+                "detalle"
+              ]
+            }
+          }
+        },
+        {
+          "name": "4.3 Fallback: poliza con cliente-service APAGADO (200 + fallback)",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "description": "Detener cliente-service. La respuesta trae cliente.fallback=true.",
+            "url": {
+              "raw": "{{base}}/api/polizas/1/detalle",
+              "host": [
+                "{{base}}"
+              ],
+              "path": [
+                "api",
+                "polizas",
+                "1",
+                "detalle"
+              ]
+            }
+          }
+        },
+        {
+          "name": "4.4 Fallback: siniestro con poliza-service APAGADO (200 + fallback)",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "description": "Detener poliza-service. La respuesta trae polizaYCliente.fallback=true.",
+            "url": {
+              "raw": "{{base}}/api/siniestros/1/detalle",
+              "host": [
+                "{{base}}"
+              ],
+              "path": [
+                "api",
+                "siniestros",
+                "1",
+                "detalle"
+              ]
+            }
+          }
+        },
+        {
+          "name": "4.5 POST poliza con cliente-service APAGADO (503)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "description": "Con cliente-service detenido el fallback devuelve 503 (no se crea la poliza sin validar el cliente).",
+            "url": {
+              "raw": "{{base}}/api/polizas",
+              "host": [
+                "{{base}}"
+              ],
+              "path": [
+                "api",
+                "polizas"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"numero\": \"POL-777\",\n  \"tipoSeguro\": \"Salud\",\n  \"fechaInicio\": \"2026-12-01\",\n  \"fechaVencimiento\": \"2027-12-01\",\n  \"montoAsegurado\": 10000.0,\n  \"idCliente\": 1,\n  \"estado\": \"VIGENTE\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "4.6 Recuperacion: circuito cerrado (200 normal)",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "description": "Reiniciar el servicio, esperar ~15 s (estado half-open) y repetir: vuelve la respuesta normal.",
+            "url": {
+              "raw": "{{base}}/api/polizas/1/detalle",
+              "host": [
+                "{{base}}"
+              ],
+              "path": [
+                "api",
+                "polizas",
+                "1",
+                "detalle"
+              ]
+            }
+          }
+        }
+      ]
     }
   ]
 }

@@ -1,5 +1,6 @@
 package com.seguros.siniestroservice.exception;
 
+import feign.FeignException;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.http.converter.HttpMessageNotReadableException;
@@ -16,6 +17,11 @@ import java.util.Map;
 
 @RestControllerAdvice
 public class GlobalExceptionHandler {
+
+    @ExceptionHandler(ServicioNoDisponibleException.class)
+    public ResponseEntity<Map<String, Object>> circuitoAbierto(ServicioNoDisponibleException ex) {
+        return construir(HttpStatus.SERVICE_UNAVAILABLE, ex.getMessage());
+    }
 
     @ExceptionHandler(RecursoNoEncontradoException.class)
     public ResponseEntity<Map<String, Object>> noEncontrado(RecursoNoEncontradoException ex) {
@@ -52,7 +58,7 @@ public class GlobalExceptionHandler {
     }
 
     /** Otro microservicio caido o no registrado en Eureka. */
-    @ExceptionHandler({ResourceAccessException.class, HttpServerErrorException.class})
+    @ExceptionHandler({FeignException.class, ResourceAccessException.class, HttpServerErrorException.class})
     public ResponseEntity<Map<String, Object>> servicioNoDisponible(Exception ex) {
         return construir(HttpStatus.SERVICE_UNAVAILABLE,
                 "No se pudo comunicar con otro microservicio. Verifique Eureka y que este en ejecucion");
